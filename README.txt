@@ -6,80 +6,113 @@ GitHub: https://github.com/DeepMatcha/DP-TeamProject
 구현 환경: Java (JDK 25), Gradle, JUnit 5
 
 
-프로젝트 요약
--------------
-Holub Life Game의 기존 기능(기본 Conway 규칙, 셀 클릭 편집, 자동 진행·
-속도 조절, Clear, .life 파일 저장·불러오기)을 유지하면서 보드 모델,
-세대 계산 엔진, 컨트롤러, Swing UI를 분리했다. 호스트와 추가 기능 사이는
-공통 API(com.holub.life.api)로 연결한다.
-
-호스트는 플러그인 JAR 없이도 기본 Conway 규칙과 64x64 유한 보드로
-실행된다. 벽, 먹이·노화, 토로이달 경계, 보조 2D 창, 3D 창, 전체 세션
-저장 코덱은 plugins/ 아래 별도 JAR로 분리돼 있으며 실행 중 Plugins
-메뉴에서 켜고 끌 수 있다.
-
-
 제출 산출물 목록 및 요약
 ------------------------
-1. README.TXT
-   제출 산출물 목록과 요약, GitHub 주소, 저장소 구성, 빌드·실행·테스트
-   방법을 정리한 파일이다.
+1. README.txt
+   제출 ZIP에 포함된 전체 산출물 목록과 요약, GitHub 주소, 빌드·실행·
+   테스트 방법을 적었다.
 
-2. 소스코드, 실행 파일(.class / .jar), JUnit 테스트 코드
-   저장소의 전체 Java 소스, JUnit 5 테스트, Gradle 빌드 설정을 포함한다.
-   최종 제출 ZIP에는 빌드 산출물(.class 파일, 실행 JAR, 플러그인 JAR)을
-   함께 담는다.
+2. 소스코드, 실행 파일(.class / .jar), JUnit 테스트 코드, 리소스·데이터
 
+   [공통 API 및 테스트 킷]
    - team-api/life-api/
-     호스트와 플러그인이 공유하는 공개 API 선언(com.holub.life.api).
+     호스트와 플러그인이 공유하는 공개 API(com.holub.life.api).
      API 계약은 team-api/API-CONTRACT.md, 최소 검증 범위는
-     team-api/TEST-CONTRACT.md에 적혀 있다.
+     team-api/TEST-CONTRACT.md에 있다.
    - team-api/testkit/
-     플러그인 단독 JUnit 테스트용 fake 호스트, 세션, 이웃 보드.
+     플러그인 단독 JUnit 테스트용 fake 호스트·세션·이웃 보드와
+     자체 테스트(src/test/java/com/holub/life/testkit/FakeHostTest.java).
    - team-api/examples/, team-api/compile.sh
-     공통 API만 참조하는 호스트·플러그인·View 독립 컴파일 확인용 예제.
+     공통 API만 참조하는 호스트·플러그인·View 독립 컴파일 확인 예제.
+
+   [호스트 소스코드 및 기존 참조 코드]
    - src/main/java/com/holub/life/
-     애플리케이션 진입점(Life)과 회귀 비교용 기존 Holub 참조 코드
-     (Cell, Resident, Neighborhood, Direction, Storable, Colors 등).
+     진입점(Life.java)과 회귀 비교용 기존 Holub 참조 코드
+     (Cell, Resident, Neighborhood, Direction, Storable).
+   - src/main/java/com/holub/ui/Colors.java,
+     src/main/java/com/holub/asynch/ConditionVariable.java
+     기존 Holub 참조 코드가 사용하는 색상 상수와 조건 변수.
    - src/main/java/com/holub/life/host/
      호스트 구현. 불변 보드 모델(HostBoardModel), 세대 계산 엔진
      (HostGameEngine), 명령 직렬화 컨트롤러(HostController), 모듈 등록부
-     (HostRegistry), ServiceLoader 기반 플러그인 로더(PluginDirectory),
-     기존 .life 파일 어댑터(LegacyLifeCodec), Swing 기본 창(SwingLifeView).
-   - src/test/java/com/holub/life/
-     기존 Conway 비교 테스트(LegacyConwayTest)와 호스트 단위·통합·UI
-     테스트(src/test/java/com/holub/life/host/).
+     (HostRegistry), ServiceLoader 플러그인 로더(PluginDirectory),
+     기존 .life 어댑터(LegacyLifeCodec), Swing 기본 창(SwingLifeView).
+
+   [플러그인 모듈 및 JUnit 테스트]
    - plugins/obstacle/
      벽 셀 타입(ObstacleType), 벽을 고려하는 Conway 규칙(ObstacleConwayRule,
-     활성 시 기본 Conway 규칙 대체), 벽 배치 도구(WallTool).
+     활성 시 기본 Conway 규칙 대체), 벽 배치 도구(WallTool) 및 JUnit 테스트.
    - plugins/food-aging/
-     먹이(FoodType)·확산 씨앗(BurstSeedType) 타입과 노화(AgingRule)·먹이
-     (FoodRule) 2단계 규칙.
+     먹이(FoodType)·확산 씨앗(BurstSeedType) 타입, 노화(AgingRule)·먹이
+     (FoodRule) 2단계 규칙 및 JUnit 테스트.
    - plugins/toroidal/
-     상하좌우 가장자리를 잇는 토로이달 Accessor(ToroidalAccessor).
+     상하좌우 경계를 잇는 토로이달 Accessor(ToroidalAccessor) 및 JUnit 테스트.
    - plugins/view2d/
      타입별 색 등록(CellPainters)으로 플러그인 셀을 그리는 보조 2D 창
-     (Board2dView).
+     (Board2dView) 및 JUnit 테스트.
    - plugins/view3d/
-     jMonkeyEngine 기반 관찰 전용 3D 보드 창(Board3dView).
+     jMonkeyEngine 기반 관찰 전용 3D 보드 창(Board3dView) 및 JUnit 테스트.
    - plugins/codec/
      확장 셀 타입, 셀 속성, SimulationPlan을 포함하는 전체 세션 JSON·
-     binary 저장/복원 코덱(JsonSnapshotCodec, BinarySnapshotCodec).
+     binary 저장/복원 코덱(JsonSnapshotCodec, BinarySnapshotCodec) 및
+     JUnit 테스트.
+
+   [호스트 JUnit 테스트 및 배포본 검증]
+   - src/test/java/com/holub/life/
+     기존 Conway 비교 테스트(LegacyConwayTest.java)와 호스트 단위·통합·
+     UI 테스트(src/test/java/com/holub/life/host/*Test.java).
    - verification/desktop/
      패키징된 JAR과 배포본에서 플러그인 탐색·UI 조작·세션 저장/복원을
-     확인하는 검증 하네스(DesktopMergeAcceptance.java).
+     확인하는 검증 하네스(DesktopMergeAcceptance.java, README.md).
 
-3. 프로젝트 보고서 (PDF)
-   최종 제출 ZIP에 별도 파일로 포함한다. 프로젝트 요약, 유스케이스
-   다이어그램, 기존 Holub 코드와의 비교, 적용한 설계 패턴과 검토한 대안의
-   선택 근거, JUnit 테스트 목적과 실행 결과, GitHub 활용 요약을 담는다.
+   [리소스 및 데이터]
+   - src/main/resources/com/holub/ui/test/menu.map.txt
+     기존 Holub 메뉴 리소스 파일.
+   - plugins/*/src/main/resources/META-INF/services/com.holub.life.api.LifePlugin
+     ServiceLoader가 각 플러그인 JAR을 찾을 때 읽는 서비스 선언 파일.
+   - 테스트용 .life 패턴 및 JSON·binary 세션 파일은 JUnit 테스트 실행 시
+     임시 디렉토리에 생성해 저장·복원을 검증한다.
 
-4. 설명·시연 영상
-   최종 제출 ZIP에 별도 파일로 포함한다. 설계·구현 내용, 테스트 목적과
-   수행 결과, 기존 기능 및 플러그인 기능의 실행 화면을 담는다.
+   [실행 파일 (.class / .jar / 배포본)]
+   - 컴파일된 .class 파일:
+     build/classes/java/
+     team-api/life-api/build/classes/java/
+     team-api/testkit/build/classes/java/
+     plugins/*/build/classes/java/
+   - 실행 JAR 및 플러그인 JAR:
+     build/libs/game-of-life.jar
+     build/libs/plugins/*.jar
+     build/install/game-of-life/ (실행 스크립트 bin/game-of-life, .bat 포함)
 
-5. 발표 자료 (PDF)
-   최종 제출 ZIP에 별도 파일로 포함한다. 최종 발표용 슬라이드다.
+3. report.pdf (프로젝트 문서)
+   프로젝트 개요, 유스케이스 다이어그램(확장 기능에 'E' 표기), 기존
+   HolubLife 1.02 코드와 개편 구조의 비교, 적용한 설계 패턴(Observer,
+   Facade, Strategy, Adapter, Proxy, Memento, Registry)과 검토한 대안의
+   선택 근거, JUnit 5 테스트 목적·코드·실행 결과 화면, GitHub 진행 이력과
+   팀원별 기여 요약을 담았다.
+
+4. demo.mp4 (설명·시연 영상)
+   기존 HolubLife 1.02 대비 변경된 구조와 설계 패턴·대안 선택 설명,
+   JUnit 5 테스트 목적과 실행 결과, 기존 기능(셀 편집, Clear, 단일 tick,
+   자동 재생·속도 조절·정지, .life 저장·불러오기)과 플러그인 6종의
+   동작 시연을 녹화했다.
+
+5. presentation.pdf (최종 발표 자료)
+   최종 발표용 슬라이드. 프로젝트 요약, 구조 변경, 패턴 적용과 대안 비교,
+   테스트 및 시연 결과를 정리했다.
+
+
+프로젝트 요약
+-------------
+HolubLife 1.02의 기본 기능(Conway 규칙, 셀 클릭 편집, Clear, 단일 tick,
+4단계 자동 진행·정지, .life 파일 저장·불러오기)을 유지하면서 보드 모델,
+세대 계산 엔진, 컨트롤러, Swing UI를 분리했다. 호스트와 추가 기능은
+공통 API(com.holub.life.api)를 통해서만 연결된다.
+
+호스트는 플러그인 JAR 없이도 기본 Conway 규칙과 64x64 유한 보드로
+독립 실행된다. 추가 기능 6종(obstacle, foodaging, toroidal, view2d,
+view3d, codec)은 plugins/ 아래 별도 JAR로 분리돼 있으며, 실행 중 Plugins
+메뉴에서 켜고 끌 수 있다.
 
 
 빌드 및 실행
